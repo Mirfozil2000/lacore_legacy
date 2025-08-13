@@ -1,0 +1,11 @@
+.numberInput::-webkit-outer-spin-button,
+.numberInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+
+.numberInput,
+.numberInput:hover,
+.numberInput:focus {
+  appearance: none;
+  -moz-appearance: textfield;
+}

@@ -1,0 +1,562 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// schema.prisma
+
+model Users {
+  id  Int    @id @default(autoincrement())
+  uid String @unique @db.VarChar(90)
+
+  name        String   @db.VarChar(255)
+  surname     String   @db.VarChar(255)
+  birthday    DateTime @db.Date()
+  phonenumber String   @unique @db.VarChar(15)
+  email       String   @unique @db.VarChar(55)
+
+  is_ip Boolean @default(false)
+
+  password String @db.VarChar(255)
+
+  Gender Gender @relation(fields: [gender_id], references: [id])
+  Role   Role   @relation(fields: [role_id], references: [id])
+  Region Region @relation(fields: [region_id], references: [id])
+
+  gender_id   Int
+  role_id     Int     @db.Integer()
+  sponsor_uid String? @db.VarChar(90)
+  region_id   Int     @db.Integer()
+
+  is_active Boolean @default(true) @db.Boolean()
+
+  created_at                DateTime?                   @default(now()) @db.Timestamptz()
+  updated_at                DateTime?                   @default(now()) @updatedAt @db.Timestamptz()
+  deleted_at                DateTime?                   @db.Timestamptz()
+  Cart                      Cart[]
+  Wallets                   Wallets[]
+  Orders                    Orders[]
+  UsersPersonalPoints       UsersPersonalPoints[]
+  StepProgressByUserByMonth StepProgressByUserByMonth[]
+
+  @@index([phonenumber], map: "Users_phonenumber_id_index")
+  @@index([email], map: "users_n_email_id_index")
+  @@index([sponsor_uid], map: "users_n_sponsor_id_id_index")
+  @@index([region_id], map: "users_n_region_id_id_index")
+  @@index([uid], map: "users_n_uid_id_index")
+}
+
+model Gender {
+  id   Int    @id @default(autoincrement())
+  slug String @unique @db.VarChar(255)
+
+  Users Users[]
+}
+
+model Region {
+  id   Int    @id @default(autoincrement())
+  slug String @db.VarChar(255)
+
+  Users                     Users[]
+  ItemsPrices               ItemPrice[]
+  ItemsPersonalPoints       ItemPersonalPoints[]
+  StepsPrices               StepPrice[]
+  WarehouseItems            WarehouseItems[]
+  Cart                      Cart[]
+  Wallets                   Wallets[]
+  Orders                    Orders[]
+  UsersPersonalPoints       UsersPersonalPoints[]
+  StepProgressByUserByMonth StepProgressByUserByMonth[]
+}
+
+model Role {
+  id   Int    @id @default(autoincrement())
+  slug String @unique @db.VarChar(255)
+
+  Users Users[]
+}
+
+model VerifyTokens {
+  id    Int    @id @default(autoincrement())
+  uid   String @unique @db.VarChar(16)
+  token String @db.VarChar(900)
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+
+  @@index([token], map: "verify_tokens_token_id_index")
+}
+
+model Credentials {
+  id            Int    @id @default(autoincrement())
+  user_id       Int    @db.Integer()
+  refresh_token String @db.VarChar(1555)
+  session       String @db.VarChar(900)
+
+  created_at DateTime @default(now()) @db.Timestamptz()
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz()
+
+  @@index([user_id], map: "credentials_n_user_id_id_index")
+}
+
+model sms {
+  id              Int       @id @default(autoincrement())
+  // user_id    Int?
+  phonenumber     BigInt
+  code            String
+  requested_times Int
+  confirmed       Boolean   @default(false)
+  created_at      DateTime  @default(now()) @db.Timestamptz()
+  banned_until    DateTime?
+  ip              String
+  session_id      String
+
+  // @@index([phone], map: "credentials_phone_id_index")
+}
+
+model Items {
+  id          Int    @id @default(autoincrement())
+  code        String @unique
+  name        String @db.VarChar(355)
+  description String @db.Text()
+  composition String @db.Text()
+  usage       String @db.Text()
+
+  is_new Boolean @default(true)
+
+  Series    Series? @relation(fields: [series_id], references: [id])
+  series_id Int?
+
+  Catalog    Catalog @relation(fields: [catalog_id], references: [id])
+  catalog_id Int
+
+  ItemsPrices         ItemPrice[]
+  ItemsPersonalPoints ItemPersonalPoints[]
+  ItemsFilters        ItemFilters[]
+  StepsItems          StepsItems[]
+  CartItems           CartItems[]
+  WarehouseItems      WarehouseItems[]
+
+  created_at DateTime?    @default(now()) @db.Timestamptz()
+  updated_at DateTime?    @default(now()) @updatedAt @db.Timestamptz()
+  deleted_at DateTime?    @db.Timestamptz()
+  OrderItems OrderItems[]
+
+  @@index([code], map: "Items_code_index")
+  @@index([name], map: "Items_name_index")
+}
+
+model ItemPersonalPoints {
+  id Int @id @default(autoincrement())
+
+  Item    Items @relation(fields: [item_id], references: [id])
+  item_id Int
+
+  Region    Region @relation(fields: [region_id], references: [id])
+  region_id Int
+
+  personal_points Float
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+  deleted_at DateTime? @db.Timestamptz()
+
+  @@index([item_id], map: "ItemPersonalPoints_item_id_index")
+}
+
+model ItemPrice {
+  id Int @id @default(autoincrement())
+
+  Item    Items @relation(fields: [item_id], references: [id])
+  item_id Int
+
+  Region    Region @relation(fields: [region_id], references: [id])
+  region_id Int
+
+  Currency    Currency @relation(fields: [currency_id], references: [id])
+  currency_id Int
+
+  distributor_price Float
+  retail_price      Float
+  available         Boolean @default(true)
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+  deleted_at DateTime? @db.Timestamptz()
+
+  @@index([item_id], map: "ItemPrice_item_id_index")
+}
+
+model Currency {
+  id   Int    @id @default(autoincrement())
+  slug String
+
+  ItemsPrices ItemPrice[]
+  StepsPrices StepPrice[]
+
+  created_at DateTime?    @default(now()) @db.Timestamptz()
+  updated_at DateTime?    @default(now()) @updatedAt @db.Timestamptz()
+  OrderItems OrderItems[]
+  OrderStep  OrderStep[]
+}
+
+model Series {
+  id    Int     @id @default(autoincrement())
+  slug  String
+  Items Items[]
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+}
+
+model Catalog {
+  id    Int     @id @default(autoincrement())
+  slug  String
+  Items Items[]
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+}
+
+model Filters {
+  id           Int           @id @default(autoincrement())
+  slug         String
+  ItemsFilters ItemFilters[]
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+}
+
+model ItemFilters {
+  Item    Items @relation(fields: [item_id], references: [id])
+  item_id Int
+
+  Filter    Filters @relation(fields: [filter_id], references: [id])
+  filter_id Int
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+
+  @@id([item_id, filter_id])
+  @@unique(fields: [item_id, filter_id], name: "item_id_filter_id_pair")
+}
+
+model Steps {
+  id          Int    @id @default(autoincrement())
+  code        String @unique @db.VarChar(25)
+  bonus_price Float // сколько баллов стоит шаг
+  step        Int    @unique // расположение шага в очереди шагов
+
+  StepsItems                             StepsItems[]
+  StepsPrices                            StepPrice[]
+  CartStep                               CartStep[]
+  OrderStep                              OrderStep[]
+  StepProgressByUserByMonthByCurrentStep StepProgressByUserByMonth[] @relation("CurrentStep")
+  StepProgressByUserByMonthByNextStep    StepProgressByUserByMonth[] @relation("NextStep")
+}
+
+model StepsItems {
+  id Int @id @default(autoincrement())
+
+  Step    Steps @relation(fields: [step_id], references: [id])
+  step_id Int
+
+  Item    Items @relation(fields: [item_id], references: [id])
+  item_id Int
+
+  @@index([step_id], map: "StepsItems_step_id_index")
+  @@index([item_id], map: "StepsItems_item_id_index")
+}
+
+model StepPrice {
+  id Int @id @default(autoincrement())
+
+  Step    Steps @relation(fields: [step_id], references: [id])
+  step_id Int
+
+  Region    Region @relation(fields: [region_id], references: [id])
+  region_id Int
+
+  Currency    Currency @relation(fields: [currency_id], references: [id])
+  currency_id Int
+
+  available Boolean @default(true)
+
+  distributor_price Float
+  retail_price      Float
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+  deleted_at DateTime? @db.Timestamptz()
+
+  @@index([step_id], map: "StepPrice_item_id_index")
+}
+
+model Cart {
+  id Int @id @default(autoincrement())
+
+  User    Users @relation(fields: [user_id], references: [id])
+  user_id Int
+
+  Region    Region @relation(fields: [region_id], references: [id])
+  region_id Int
+
+  is_frozen Boolean @default(false)
+
+  CartItems CartItems[]
+  CartStep  CartStep[]
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+  deleted_at DateTime? @db.Timestamptz()
+
+  @@unique([user_id, region_id], name: "cartByUserIdAndRegionId")
+}
+
+model CartItems {
+  id Int @id @default(autoincrement())
+
+  Cart    Cart @relation(fields: [cart_id], references: [id])
+  cart_id Int
+
+  Item    Items @relation(fields: [item_id], references: [id])
+  item_id Int
+}
+
+model CartStep {
+  id Int @id @default(autoincrement())
+
+  Cart    Cart @relation(fields: [cart_id], references: [id])
+  cart_id Int
+
+  Step    Steps @relation(fields: [step_id], references: [id])
+  step_id Int
+}
+
+model WarehouseItems {
+  id Int @id @default(autoincrement())
+
+  Item    Items @relation(fields: [item_id], references: [id])
+  item_id Int
+
+  Region    Region @relation(fields: [region_id], references: [id])
+  region_id Int
+
+  quantity Int
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+  deleted_at DateTime? @db.Timestamptz()
+
+  @@unique([item_id, region_id], name: "warehouseItemtemByItemIdAndRegionId")
+}
+
+model Wallets {
+  id Int @id @default(autoincrement())
+
+  User    Users @relation(fields: [user_id], references: [id])
+  user_id Int
+
+  Region    Region @relation(fields: [region_id], references: [id]) // если в разных районах разные кошельки
+  region_id Int
+
+  is_frozen Boolean
+  amount    Float
+
+  WalletHistory WalletHistory[]
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+  deleted_at DateTime? @db.Timestamptz()
+
+  @@unique([user_id, region_id], name: "walletByUserIdAndRegionId")
+}
+
+model WalletHistory {
+  id Int @id @default(autoincrement())
+
+  Wallet    Wallets @relation(fields: [wallet_id], references: [id])
+  wallet_id Int
+
+  Operation    WalletOperationType? @relation(fields: [operation_id], references: [id])
+  operation_id Int?
+
+  year_month Int
+
+  amount              Float
+  details             String
+  OrdersWalletHistory OrdersWalletHistory[]
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+}
+
+model WalletOperationType {
+  id   Int    @id @default(autoincrement())
+  slug String
+
+  WalletHistory WalletHistory[]
+}
+
+model Orders {
+  id Int @id @default(autoincrement())
+
+  User    Users @relation(fields: [user_id], references: [id])
+  user_id Int
+
+  Region    Region @relation(fields: [region_id], references: [id])
+  region_id Int
+
+  year_month Int
+
+  delivery_type_slug String @db.VarChar(45) // eg "sdek"
+  delivery_price     Float
+  delivery_adress    String @db.VarChar(245)
+
+  // card payment data
+
+  recepient_surname     String @db.VarChar(145)
+  recepient_middlename  String @db.VarChar(145)
+  recepient_name        String @db.VarChar(145)
+  recepient_phonenumber String @db.VarChar(45)
+
+  total_amount Float?
+
+  OrderItems          OrderItems[]
+  OrderStep           OrderStep[]
+  OrderStatuses       OrderStatuses[]
+  OrdersWalletHistory OrdersWalletHistory[]
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+  deleted_at DateTime? @db.Timestamptz()
+}
+
+model OrdersWalletHistory {
+  id Int @id @default(autoincrement())
+
+  WalletHistory     WalletHistory @relation(fields: [wallet_history_id], references: [id])
+  wallet_history_id Int
+
+  Order    Orders? @relation(fields: [order_id], references: [id])
+  order_id Int?
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+}
+
+model OrderItems {
+  id Int @id @default(autoincrement())
+
+  Order    Orders @relation(fields: [order_id], references: [id])
+  order_id Int
+
+  Item    Items @relation(fields: [item_id], references: [id])
+  item_id Int
+
+  Currency    Currency @relation(fields: [currency_id], references: [id])
+  currency_id Int
+
+  quantity Int
+  price    Float
+  bonus    Float
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+}
+
+model OrderStep {
+  id Int @id @default(autoincrement())
+
+  Order    Orders @relation(fields: [order_id], references: [id])
+  order_id Int
+
+  Step    Steps @relation(fields: [step_id], references: [id])
+  step_id Int
+
+  Currency    Currency @relation(fields: [currency_id], references: [id])
+  currency_id Int
+
+  price Float
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+}
+
+model Status {
+  id   Int    @id @default(autoincrement())
+  slug String @db.VarChar(255)
+
+  OrderStatuses OrderStatuses[]
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+}
+
+model OrderStatuses {
+  id Int @id @default(autoincrement())
+
+  Order    Orders @relation(fields: [order_id], references: [id])
+  order_id Int
+
+  Status    Status @relation(fields: [status_id], references: [id])
+  status_id Int
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+  deleted_at DateTime? @db.Timestamptz()
+}
+
+model UsersPersonalPoints {
+  id Int @id @default(autoincrement())
+
+  User    Users @relation(fields: [user_id], references: [id])
+  user_id Int
+
+  Region    Region @relation(fields: [region_id], references: [id]) // как и в кошельках
+  region_id Int
+
+  personal_points Float @default(0)
+
+  year_month Int
+
+  created_at                DateTime?                   @default(now()) @db.Timestamptz()
+  StepProgressByUserByMonth StepProgressByUserByMonth[]
+
+  @@unique([user_id, region_id, year_month], name: "UsersPersonalPointsByUserAndYearMonth")
+}
+
+model StepProgressByUserByMonth {
+  id Int @id @default(autoincrement())
+
+  User    Users @relation(fields: [user_id], references: [id])
+  user_id Int
+
+  UsersPersonalPoints UsersPersonalPoints @relation(fields: [user_activity_id], references: [id])
+  user_activity_id    Int
+
+  CurrentStep     Steps @relation("CurrentStep", fields: [current_step_id], references: [id])
+  current_step_id Int
+
+  NextStep     Steps? @relation("NextStep", fields: [next_step_id], references: [id])
+  next_step_id Int?
+
+  start_year_month Int
+  end_year_month   Int
+
+  is_step_done Boolean @default(false)
+
+  is_in_program Boolean @default(true)
+
+  created_at DateTime? @default(now()) @db.Timestamptz()
+  updated_at DateTime? @default(now()) @updatedAt @db.Timestamptz()
+  deleted_at DateTime? @db.Timestamptz()
+  Region     Region?   @relation(fields: [regionId], references: [id])
+  regionId   Int?
+
+  @@unique([user_id, start_year_month, end_year_month], map: "StepProgressByUserByStartAndEndDates")
+}

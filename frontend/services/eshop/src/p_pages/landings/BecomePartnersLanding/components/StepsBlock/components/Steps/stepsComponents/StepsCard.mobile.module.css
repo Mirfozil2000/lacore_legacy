@@ -1,0 +1,95 @@
+.firstArrow {
+  position: absolute;
+  z-index: 3;
+  display: none;
+}
+.firstArrow svg {
+  transform: rotate(-150deg) scaleX(-1);
+}
+.secondArrow {
+  position: absolute;
+  z-index: 3;
+  left: -16%;
+  top: -20%;
+}
+.secondArrow svg {
+  transform: rotate(20deg);
+}
+.thirdArrow {
+  position: absolute;
+  z-index: 3;
+  right: -46%;
+  top: 16%;
+}
+.thirdArrow svg {
+  transform: rotate(140deg);
+}
+
+@media (max-width: 549px) {
+  .firstArrow {
+    display: block;
+  }
+  .thirdArrow {
+    display: none;
+  }
+}
+
+@media (max-width: 549px) {
+  .firstArrow {
+    bottom: -100px;
+    left: -10%;
+  }
+  .firstArrow svg {
+    transform: rotate(-120deg) scaleX(-1);
+  }
+  .secondArrow {
+    top: initial;
+    left: initial;
+    bottom: -100px;
+    right: -10%;
+  }
+  .secondArrow svg {
+    transform: rotate(120deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .firstArrow {
+    bottom: -110px;
+    left: -12%;
+  }
+  .firstArrow svg {
+    transform: rotate(-100deg) scaleX(-1);
+  }
+  .secondArrow {
+    bottom: -110px;
+    right: -12%;
+  }
+  .secondArrow svg {
+    transform: rotate(100deg);
+  }
+}
+
+@media (max-width: 380px) {
+  .firstArrow {
+    left: -16%;
+  }
+  .firstArrow svg {
+    transform: rotate(-90deg) scaleX(-1);
+  }
+  .secondArrow {
+    right: -16%;
+  }
+  .secondArrow svg {
+    transform: rotate(90deg);
+  }
+}
+
+@media (max-width: 340px) {
+  .firstArrow {
+    left: -18%;
+  }
+  .secondArrow {
+    right: -18%;
+  }
+}

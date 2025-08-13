@@ -1,0 +1,45 @@
+import {
+  USER_GENDER_FEMALE_ID,
+  RU_REGION_ID,
+  USER_ROLE_DISTRIBUTOR_ID,
+  USER_GENDER_MALE_ID,
+} from "../../src/lib/constants";
+
+export const users = [
+  {
+    email: "alice@prisma.io",
+    name: "alice",
+    surname: "paralice",
+    birthday: "2023-08-03T11:16:06.589Z",
+    phonenumber: "9987776655",
+    gender_id: USER_GENDER_FEMALE_ID,
+    password: "qwerty",
+    region_id: RU_REGION_ID,
+    uid: "lc10-123123",
+    role_id: USER_ROLE_DISTRIBUTOR_ID,
+  },
+  {
+    email: "bob@prisma.io",
+    name: "bob",
+    surname: "parabob",
+    birthday: "2023-08-03T11:16:06.589Z",
+    phonenumber: "9911176622",
+    gender_id: USER_GENDER_MALE_ID,
+    password: "qwerty",
+    region_id: RU_REGION_ID,
+    uid: "lc10-223344",
+    role_id: USER_ROLE_DISTRIBUTOR_ID,
+  },
+  {
+    email: "john@prisma.io",
+    name: "john",
+    surname: "parajohn",
+    birthday: "2023-08-03T11:16:06.589Z",
+    phonenumber: "9987771234",
+    gender_id: USER_GENDER_MALE_ID,
+    password: "qwerty",
+    region_id: RU_REGION_ID,
+    uid: "lc10-15123",
+    role_id: USER_ROLE_DISTRIBUTOR_ID,
+  },
+];

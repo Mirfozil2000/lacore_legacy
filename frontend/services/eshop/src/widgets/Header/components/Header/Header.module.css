@@ -1,0 +1,11 @@
+.LogoIconSize svg {
+  width: 140px;
+  height: 48px;
+}
+
+@media (max-width: 480px) {
+  .LogoIconSize svg {
+    width: 116px;
+    height: 40px;
+  }
+}

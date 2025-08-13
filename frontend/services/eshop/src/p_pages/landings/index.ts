@@ -1,0 +1,1 @@
+export { BecomePartnersLanding } from "./BecomePartnersLanding";

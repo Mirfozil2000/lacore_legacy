@@ -1,0 +1,436 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model countries {
+  id         Int       @id @default(autoincrement())
+  name       String    @db.VarChar(70)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model dealers_warehouses_items {
+  id            Int       @id @default(autoincrement())
+  warehouses_id Int
+  items_id      Int
+  quantity      Int
+  created_at    DateTime? @db.Timestamp(0)
+  updated_at    DateTime? @db.Timestamp(0)
+
+  @@index([items_id], map: "dealers_warehouses_items_items_id_index")
+  @@index([warehouses_id], map: "dealers_warehouses_items_warehouses_id_index")
+}
+
+model distributors_orders {
+  id                            Int       @id @default(autoincrement())
+  users_distributors_id         Int
+  users_dealers_id              Int
+  warehouses_id                 Int
+  distributors_orders_status_id Int
+  year_month                    Int
+  from_wallet                   Float
+  deleted_at                    DateTime? @db.Timestamp(0)
+  created_at                    DateTime? @db.Timestamp(0)
+  updated_at                    DateTime? @db.Timestamp(0)
+
+  @@index([distributors_orders_status_id], map: "distributors_orders_distributors_orders_status_id_index")
+  @@index([users_dealers_id], map: "distributors_orders_users_dealers_id_index")
+  @@index([users_distributors_id], map: "distributors_orders_users_distributors_id_index")
+  @@index([warehouses_id], map: "distributors_orders_warehouses_id_index")
+  @@index([year_month], map: "distributors_orders_year_month_index")
+}
+
+model distributors_orders_items {
+  id                     Int       @id @default(autoincrement())
+  distributors_orders_id Int
+  items_id               Int
+  quantity               Int
+  points                 Float
+  price                  Float
+  promotion              Boolean   @default(false)
+  deleted_at             DateTime? @db.Timestamp(0)
+  created_at             DateTime? @db.Timestamp(0)
+  updated_at             DateTime? @db.Timestamp(0)
+
+  @@index([distributors_orders_id], map: "distributors_orders_items_distributors_orders_id_index")
+  @@index([items_id], map: "distributors_orders_items_items_id_index")
+}
+
+model distributors_orders_status {
+  id         Int       @id @default(autoincrement())
+  name       String    @db.VarChar(255)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model items {
+  id           Int       @id @default(autoincrement())
+  name         String    @db.VarChar(1000)
+  code         String    @db.VarChar(150)
+  points       Float
+  price        Float
+  countries_id Int
+  deleted_at   DateTime? @db.Timestamp(0)
+  created_at   DateTime? @db.Timestamp(0)
+  updated_at   DateTime? @db.Timestamp(0)
+
+  @@index([code], map: "items_code_index")
+}
+
+model main_warehouses_items {
+  id            Int       @id @default(autoincrement())
+  warehouses_id Int
+  items_id      Int
+  quantity      Int
+  created_at    DateTime? @db.Timestamp(0)
+  updated_at    DateTime? @db.Timestamp(0)
+
+  @@index([items_id], map: "main_warehouses_items_items_id_index")
+  @@index([warehouses_id], map: "main_warehouses_items_warehouses_id_index")
+}
+
+model marketing_plan_base_bonus {
+  id                               Int       @id @default(autoincrement())
+  titles_id                        Int
+  min_personal_points              Int       @default(70)
+  need_base_personal_points        Int
+  need_base_group_points           Int
+  has_alternative                  Boolean   @default(false)
+  need_alternative_personal_points Int       @default(70)
+  need_alternative_group_points    Int
+  step_percent                     Int
+  first_level_percent              Int
+  second_level_percent             Int
+  third_level_percent              Int
+  created_at                       DateTime? @db.Timestamp(0)
+  updated_at                       DateTime? @db.Timestamp(0)
+
+  @@index([titles_id], map: "marketing_plan_base_bonus_titles_id_index")
+}
+
+model marketing_plan_director_bonus {
+  id                                 Int       @id @default(autoincrement())
+  titles_id                          Int
+  min_personal_points                Int       @default(70)
+  need_top_manager                   Int       @default(0)
+  need_regional_director             Int       @default(0)
+  need_gold_director                 Int       @default(0)
+  need_structure_points              Int       @default(0)
+  need_group_points                  Int       @default(0)
+  need_final_structure_points        Int       @default(0)
+  need_final_group_points            Int       @default(0)
+  qualification_month                Int       @default(3)
+  need_alternative_personal_points   Int       @default(70)
+  need_alternative_top_manager       Int       @default(0)
+  need_alternative_regional_director Int       @default(0)
+  need_alternative_gold_director     Int       @default(0)
+  created_at                         DateTime? @db.Timestamp(0)
+  updated_at                         DateTime? @db.Timestamp(0)
+
+  @@index([titles_id], map: "marketing_plan_director_bonus_titles_id_index")
+}
+
+model marketing_plan_director_level_bonus {
+  id         Int       @id @default(autoincrement())
+  titles_id  Int
+  level      Int
+  percent    Int
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([titles_id], map: "marketing_plan_director_level_bonus_titles_id_index")
+}
+
+model marketing_plan_start_qualification {
+  id               Int       @id @default(autoincrement())
+  users_id         Int
+  titles_id        Int
+  year_month_start Int
+  year_month_end   Int
+  goal             Int
+  created_at       DateTime? @db.Timestamp(0)
+  updated_at       DateTime? @db.Timestamp(0)
+
+  @@index([titles_id], map: "marketing_plan_start_qualification_titles_id_index")
+  @@index([users_id], map: "marketing_plan_start_qualification_users_id_index")
+  @@index([year_month_end], map: "marketing_plan_start_qualification_year_month_end_index")
+  @@index([year_month_start], map: "marketing_plan_start_qualification_year_month_start_index")
+}
+
+model migrations {
+  id        Int    @id @default(autoincrement())
+  migration String @db.VarChar(255)
+  batch     Int
+}
+
+model regions {
+  id           Int       @id @default(autoincrement())
+  name         String    @db.VarChar(150)
+  countries_id Int
+  created_at   DateTime? @db.Timestamp(0)
+  updated_at   DateTime? @db.Timestamp(0)
+
+  @@index([countries_id], map: "regions_countries_id_index")
+}
+
+model roles {
+  id         Int       @id @default(autoincrement())
+  name       String    @db.VarChar(90)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model salary_calculate {
+  id         Int       @id @default(autoincrement())
+  year_month Int       @unique(map: "salary_calculate_year_month_unique")
+  calculate  Boolean
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([year_month], map: "salary_calculate_year_month_index")
+}
+
+model users {
+  id                     Int       @id @default(autoincrement())
+  full_name              String?   @db.VarChar(150)
+  phone                  String?   @db.VarChar(50)
+  address                String?   @db.VarChar(190)
+  passport_serial        String?   @db.VarChar(50)
+  password               String    @db.VarChar(255)
+  login                  String?   @unique(map: "users_login_unique") @db.VarChar(90)
+  is_dealer              Boolean   @default(false)
+  has_children           Boolean   @default(false)
+  is_active              Boolean   @default(true)
+  regions_id             Int
+  parent_id              Int
+  roles_id               Int
+  last_titles            Int       @default(1)
+  last_titles_year_month Int
+  max_titles             Int       @default(1)
+  qualification          Int       @default(0)
+  birth_date             DateTime? @db.Date
+  email_verified_at      DateTime? @db.Timestamp(0)
+  remember_token         String?   @db.VarChar(100)
+  created_at             DateTime? @db.Timestamp(0)
+  updated_at             DateTime? @db.Timestamp(0)
+  deleted_at             DateTime? @db.Timestamp(0)
+
+  @@index([parent_id], map: "users_parent_id_index")
+  @@index([regions_id], map: "users_regions_id_index")
+}
+
+model users_dealers {
+  id                 Int       @id @default(autoincrement())
+  users_id           Int
+  warehouses_id      Int
+  main_warehouses    Boolean   @default(false)
+  main_warehouses_id Int
+  created_at         DateTime? @db.Timestamp(0)
+  updated_at         DateTime? @db.Timestamp(0)
+  deleted_at         DateTime? @db.Timestamp(0)
+
+  @@index([main_warehouses_id], map: "users_dealers_main_warehouses_id_index")
+  @@index([users_id], map: "users_dealers_users_id_index")
+  @@index([warehouses_id], map: "users_dealers_warehouses_id_index")
+}
+
+model users_distributors {
+  id            Int       @id @default(autoincrement())
+  users_id      Int
+  warehouses_id Int
+  created_at    DateTime? @db.Timestamp(0)
+  updated_at    DateTime? @db.Timestamp(0)
+
+  @@index([users_id], map: "users_distributors_users_id_index")
+  @@index([warehouses_id], map: "users_distributors_warehouses_id_index")
+}
+
+model users_parents_histories {
+  id            Int       @id @default(autoincrement())
+  who_change_id Int
+  users_id      Int
+  old_parent_id Int
+  new_parent_id Int
+  ip            String    @db.VarChar(255)
+  browser       String    @db.VarChar(2048)
+  created_at    DateTime? @db.Timestamp(0)
+  updated_at    DateTime? @db.Timestamp(0)
+}
+
+model users_points {
+  id                           Int       @id @default(autoincrement())
+  users_id                     Int
+  year_month                   Int
+  personal_points              Float
+  accumulative_personal_points Float
+  created_at                   DateTime? @db.Timestamp(0)
+  updated_at                   DateTime? @db.Timestamp(0)
+
+  @@index([users_id], map: "users_points_users_id_index")
+  @@index([year_month], map: "users_points_year_month_index")
+}
+
+model users_points_date {
+  id              Int       @id @default(autoincrement())
+  users_id        Int
+  year_month      Int
+  personal_points Float
+  created_at      DateTime? @db.Timestamp(0)
+  updated_at      DateTime? @db.Timestamp(0)
+
+  @@index([users_id], map: "users_points_date_users_id_index")
+  @@index([year_month], map: "users_points_date_year_month_index")
+}
+
+model users_states_histories {
+  id               Int       @id @default(autoincrement())
+  users_id         Int
+  users_titles_id  Int
+  year_month       Int
+  personal_points  Float
+  structure_points Float
+  group_points     Float
+  personal_bonus   Float
+  step_bonus       Float
+  level_bonus      Float
+  director_bonus   Float
+  qualification    Boolean   @default(false)
+  created_at       DateTime? @db.Timestamp(0)
+  updated_at       DateTime? @db.Timestamp(0)
+
+  @@index([users_id], map: "users_states_histories_users_id_index")
+  @@index([users_titles_id], map: "users_states_histories_users_titles_id_index")
+  @@index([year_month], map: "users_states_histories_year_month_index")
+}
+
+model users_structure {
+  id               Int       @id @default(autoincrement())
+  users_id         Int
+  structure_points Float
+  year_month       Int
+  created_at       DateTime? @db.Timestamp(0)
+  updated_at       DateTime? @db.Timestamp(0)
+
+  @@index([users_id], map: "users_structure_users_id_index")
+  @@index([year_month], map: "users_structure_year_month_index")
+}
+
+model users_titles {
+  id         Int       @id @default(autoincrement())
+  name       String    @db.VarChar(200)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model users_wallets {
+  id         Int       @id @default(autoincrement())
+  money      Float
+  users_id   Int       @unique(map: "users_wallets_users_id_unique")
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+
+  @@index([users_id], map: "users_wallets_users_id_index")
+}
+
+model users_wallets_histories {
+  id               Int       @id @default(autoincrement())
+  money            Float
+  users_wallets_id Int
+  operation_type   Int
+  created_at       DateTime? @db.Timestamp(0)
+  updated_at       DateTime? @db.Timestamp(0)
+
+  @@index([users_wallets_id], map: "users_wallets_histories_users_wallets_id_index")
+}
+
+model wallets_operations {
+  id         Int       @id @default(autoincrement())
+  name       String    @db.VarChar(255)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model warehouses {
+  id              Int       @id @default(autoincrement())
+  name            String    @db.VarChar(500)
+  main_warehouses Boolean   @default(false)
+  regions_id      Int
+  is_active       Boolean   @default(true)
+  deleted_at      DateTime? @db.Timestamp(0)
+  created_at      DateTime? @db.Timestamp(0)
+  updated_at      DateTime? @db.Timestamp(0)
+
+  @@index([main_warehouses], map: "warehouses_main_warehouses_index")
+  @@index([regions_id], map: "warehouses_regions_id_index")
+}
+
+model warehouses_deleted_items {
+  id            Int       @id @default(autoincrement())
+  warehouses_id Int
+  items_id      Int
+  quantity      Int
+  year_month    Int
+  created_at    DateTime? @db.Timestamp(0)
+  updated_at    DateTime? @db.Timestamp(0)
+
+  @@index([items_id], map: "warehouses_deleted_items_items_id_index")
+  @@index([warehouses_id], map: "warehouses_deleted_items_warehouses_id_index")
+  @@index([year_month], map: "warehouses_deleted_items_year_month_index")
+}
+
+model warehouses_id {
+  id            Int       @id @default(autoincrement())
+  old_id        Int
+  warehouses_id Int
+  created_at    DateTime? @db.Timestamp(0)
+  updated_at    DateTime? @db.Timestamp(0)
+
+  @@index([old_id], map: "warehouses_id_old_id_index")
+  @@index([warehouses_id], map: "warehouses_id_warehouses_id_index")
+}
+
+model warehouses_orders {
+  id                          Int       @id @default(autoincrement())
+  main_warehouses_id          Int
+  warehouses_id               Int
+  users_dealers_id            Int
+  quantity                    Int
+  warehouses_orders_status_id Int
+  year_month                  Int
+  custom_moved                Boolean   @default(false)
+  deleted_at                  DateTime? @db.Timestamp(0)
+  created_at                  DateTime? @db.Timestamp(0)
+  updated_at                  DateTime? @db.Timestamp(0)
+
+  @@index([main_warehouses_id], map: "warehouses_orders_main_warehouses_id_index")
+  @@index([users_dealers_id], map: "warehouses_orders_users_dealers_id_index")
+  @@index([warehouses_orders_status_id], map: "warehouses_orders_warehouses_orders_status_id_index")
+  @@index([year_month], map: "warehouses_orders_year_month_index")
+}
+
+model warehouses_orders_items {
+  id                   Int       @id @default(autoincrement())
+  warehouses_orders_id Int
+  items_id             Int
+  quantity             Int
+  price                Float
+  custom_moved         Boolean   @default(false)
+  deleted_at           DateTime? @db.Timestamp(0)
+  created_at           DateTime? @db.Timestamp(0)
+  updated_at           DateTime? @db.Timestamp(0)
+
+  @@index([items_id], map: "warehouses_orders_items_items_id_index")
+  @@index([warehouses_orders_id], map: "warehouses_orders_items_warehouses_orders_id_index")
+}
+
+model warehouses_orders_status {
+  id         Int       @id @default(autoincrement())
+  name       String    @db.VarChar(255)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}

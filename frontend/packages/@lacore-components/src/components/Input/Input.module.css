@@ -1,0 +1,54 @@
+.input {
+    background: transparent;
+    width: 100%;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.inputWrapper {
+    height: 40px;
+    border: 2px hsl(var(--primary)) solid;
+    border-radius: 40px;
+}
+.label {
+    font-size: 16px;
+    line-height: 24px;
+    margin-bottom: 8px;
+}
+
+.detail {
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 20px;
+    color: #736b68;
+    margin-top: 8px;
+}
+
+.input:focus {
+    outline: none;
+}
+
+.inputWrapper:focus-within {
+    box-shadow: 0 0 0 2px hsl(var(--tertiary));
+    border-color: hsl(var(--tertiary));
+}
+
+.input:disabled {
+    cursor: not-allowed;
+}
+
+.disabledInputWrapper *,
+.disabledLabel,
+.disabledDetail,
+.disabledInput {
+    opacity: 0.6;
+}
+
+.errorInputWrapper {
+    border-color: hsl(var(--red));
+    box-shadow: 0 0 0 2px hsl(var(--red));
+}
+
+.errorDetail {
+    color: hsl(var(--red));
+}

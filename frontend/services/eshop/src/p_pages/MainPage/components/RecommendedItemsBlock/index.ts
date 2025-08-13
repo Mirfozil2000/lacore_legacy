@@ -1,0 +1,1 @@
+export { RecommendedItemsBlock } from "./RecommendedItemsBlock";

@@ -1,0 +1,18 @@
+.svgContainer svg {
+  width: 408px;
+  height: 140px;
+}
+
+@media (min-width: 360px) and (max-width: 480px) {
+  .svgContainer svg {
+    width: 306px;
+    height: 104px;
+  }
+}
+
+@media (max-width: 360px) {
+  .svgContainer svg {
+    width: 232px;
+    height: 80px;
+  }
+}

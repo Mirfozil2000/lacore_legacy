@@ -1,0 +1,1 @@
+export { AuthorizationFormFooter } from './AuthorizationFormFooter';

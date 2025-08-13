@@ -1,0 +1,27 @@
+.itemCardImage {
+  width: 200px;
+  height: 224px;
+}
+
+.textElipsisTwoLines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.textElipsisThreeLines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1280px) and (min-width: 360px) {
+  .itemCardImage {
+    height: 164px;
+    width: 140px;
+  }
+}

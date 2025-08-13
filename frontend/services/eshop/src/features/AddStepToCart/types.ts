@@ -1,0 +1,4 @@
+export enum StepsSteps {
+  CHOOSE_ITEMS = "CHOOSE_ITEMS",
+  APPROVE_ITEMS = "APPROVE_ITEMS",
+}

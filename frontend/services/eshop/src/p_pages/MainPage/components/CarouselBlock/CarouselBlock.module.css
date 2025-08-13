@@ -1,0 +1,45 @@
+.firstImageContainer {
+  height: 340px;
+  position: relative;
+}
+
+.firstImage {
+  object-fit: cover;
+  width: 340px;
+  height: 340px;
+  border-radius: 28px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+}
+
+.secondImage {
+  object-fit: cover;
+  width: 340px;
+  height: 410px;
+  border-radius: 28px;
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.textContainer {
+  position: absolute;
+  bottom: 0;
+  z-index: 5;
+}
+
+@media (max-width: 1280px) {
+  .firstImage {
+    width: 45%;
+    min-width: 248px;
+    max-height: 300px;
+    top: 40px;
+  }
+
+  .secondImage {
+    width: 73%;
+    min-height: 460px;
+  }
+}
